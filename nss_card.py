@@ -153,7 +153,7 @@ def build_html(day, es):
         for k in GROUPS if kinds[k])
     rows = []
     for e in highlights(es):
-        en = card_name(e.get("name_en"))
+        en = card_name(b.title_caps(e.get("name_en")))
         ko = e.get("name_ko") or e["name"]
         name = (f'{esc(en)} <span class="ko" lang="ko">{esc(ko)}</span>'
                 if en and en != ko else f'<span lang="ko">{esc(ko)}</span>')
@@ -324,7 +324,7 @@ def alt_text(day, es):
              f"{CREDIT} {AI_NOTE}",
              "All of them:"]
     for e in sorted(es, key=lambda e: (DISTRICTS[e["district"]][0], e["name_en"] or e["name"])):
-        en = e.get("name_en")
+        en = b.title_caps(e.get("name_en"))
         ko = e.get("name_ko") or e["name"]
         name = f"{en} ({ko})" if en and en != e["name"] else e["name"]
         lines.append(f"{name}, {kind_text(e['type_en'])}, {DISTRICTS[e['district']][0]}.")

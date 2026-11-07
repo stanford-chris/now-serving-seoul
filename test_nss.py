@@ -194,7 +194,7 @@ class Build(unittest.TestCase):
         st = self.state()
         st["licences"]["1"]["name_en"] = "LICENCE"
         e = [x for x in B.listed(st, {"부빔": "MODEL"}) if x["id"] == "1"][0]
-        self.assertEqual(e["name_en"], "LICENCE")
+        self.assertEqual(e["name_en"], "Licence")  # all caps in the licence, title-cased
 
     def test_kind_label_comes_from_types_not_the_stored_copy(self):
         st = self.state()

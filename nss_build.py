@@ -121,6 +121,16 @@ def title_gloss(en):
     return re.sub(r"\(([^()]*)\)", fix, en)
 
 
+def title_caps(en):
+    """An all-capitals licence English, title-cased word by word: "WORLD CLASS"
+    -> "World Class", "PROTEINER" -> "Proteiner", "GS25" -> "Gs25". His call
+    (7 November 2026, title-case all): no acronym exceptions. Mixed-case names
+    pass through untouched."""
+    if not en or en != en.upper():
+        return en
+    return re.sub(r"[A-Za-z]+(?:[`'’][A-Za-z]+)*", lambda m: m.group(0).capitalize(), en)
+
+
 def _words(s):
     return re.findall(r"[0-9a-z]+", re.sub(r"[`'’]", "", (s or "").lower()))
 
@@ -191,7 +201,7 @@ def listed(state, names=None, closed=False):
         except (KeyError, ValueError):
             continue
         name = display_name(e["name"])
-        name_en = curl_quotes(title_gloss(e.get("name_en") or names.get(name)))
+        name_en = curl_quotes(title_gloss(title_caps(e.get("name_en")) or names.get(name)))
         # The kind's English is read from TYPES now, not the harvest's stored copy,
         # so relabelling a type reaches every licence already on record.
         type_en, group = type_info(e.get("type_ko"), e.get("register"))
