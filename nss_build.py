@@ -204,7 +204,7 @@ def listed(state, names=None, closed=False):
         except (KeyError, ValueError):
             continue
         name = display_name(e["name"])
-        name_en = curl_quotes(title_gloss(title_caps(e.get("name_en")) or names.get(name)))
+        name_en = curl_quotes(title_gloss(title_caps(e.get("name_en") or names.get(name))))
         # The kind's English is read from TYPES now, not the harvest's stored copy,
         # so relabelling a type reaches every licence already on record.
         type_en, group = type_info(e.get("type_ko"), e.get("register"))
