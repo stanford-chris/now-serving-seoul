@@ -128,7 +128,8 @@ def title_caps(en):
     GS). Mixed-case names pass through untouched."""
     if not en or en != en.upper():
         return en
-    keep = {"BBQ", "GS"}
+    keep = {"BBQ", "GS", "RL", "SB", "PC", "CA", "IO", "DPP", "MNA", "OAD", "EHA",
+            "BBDT", "RTR", "ZZZ"}
     return re.sub(r"[A-Za-z]+(?:[`'’][A-Za-z]+)*",
                   lambda m: m.group(0) if m.group(0) in keep else m.group(0).capitalize(), en)
 
