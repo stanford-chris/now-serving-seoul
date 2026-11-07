@@ -123,12 +123,14 @@ def title_gloss(en):
 
 def title_caps(en):
     """An all-capitals licence English, title-cased word by word: "WORLD CLASS"
-    -> "World Class", "PROTEINER" -> "Proteiner", "GS25" -> "Gs25". His call
-    (7 November 2026, title-case all): no acronym exceptions. Mixed-case names
-    pass through untouched."""
+    -> "World Class", "PROTEINER" -> "Proteiner". His call (7 November 2026):
+    title-case all, except BBQ and GS, which stay capitals ("GS25" keeps its
+    GS). Mixed-case names pass through untouched."""
     if not en or en != en.upper():
         return en
-    return re.sub(r"[A-Za-z]+(?:[`'’][A-Za-z]+)*", lambda m: m.group(0).capitalize(), en)
+    keep = {"BBQ", "GS"}
+    return re.sub(r"[A-Za-z]+(?:[`'’][A-Za-z]+)*",
+                  lambda m: m.group(0) if m.group(0) in keep else m.group(0).capitalize(), en)
 
 
 def _words(s):
