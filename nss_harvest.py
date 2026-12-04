@@ -50,16 +50,40 @@ def keychain(service, account):
                           text=True).stdout.strip()
 
 
-def read_once(svc, key):
-    rows, a = [], 1
-    while True:
+PAGE_TRIES = 3
+
+
+def read_page(svc, key, a, tries=PAGE_TRIES, pause=5):
+    """One 1,000-row page, retried on a reply that is not a good JSON page.
+
+    ⚠️ Without this a single bad page among the hundreds a run requests made the
+    whole register NOT CHECKED: runs from late November lost one to fourteen
+    registers to "Expecting value: line 1 column 1", while thirty back-to-back
+    requests on 5 December 2026 all came back fine, so the fault is
+    intermittent. A page that still fails after `tries` raises, so the register
+    is still NOT CHECKED, never read short.
+    """
+    for attempt in range(1, tries + 1):
         r = subprocess.run(["curl", "-s", "--max-time", "60",
                             API.format(key=key, svc=svc, a=a, b=a + 999)],
                            capture_output=True, text=True, timeout=90,
                            stdin=subprocess.DEVNULL)
-        d = json.loads(r.stdout).get(svc)
-        if not d or d.get("RESULT", {}).get("CODE") != "INFO-000":
-            raise RuntimeError(f"{svc}: {r.stdout[:150]}")
+        try:
+            d = json.loads(r.stdout).get(svc)
+        except (ValueError, AttributeError):
+            d = None
+        if d and d.get("RESULT", {}).get("CODE") == "INFO-000":
+            return d
+        if attempt < tries:
+            time.sleep(pause * attempt)
+    raise RuntimeError(f"{svc} rows {a}-{a + 999}, {tries} tries, last curl exit "
+                       f"{r.returncode}: {r.stdout[:150]!r}")
+
+
+def read_once(svc, key):
+    rows, a = [], 1
+    while True:
+        d = read_page(svc, key, a)
         rows += d.get("row") or []
         total = d["list_total_count"]
         a += 1000

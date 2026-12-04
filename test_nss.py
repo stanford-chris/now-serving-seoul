@@ -117,6 +117,27 @@ class CheckList(unittest.TestCase):
         self.assertIsNone(H.check_list([row()] * 100, 100, "용산구"))
 
 
+class ReadPage(unittest.TestCase):
+    """A bad page is retried; one that stays bad still raises."""
+    GOOD = '{"S": {"list_total_count": 1, "RESULT": {"CODE": "INFO-000"}, "row": []}}'
+
+    def run_with(self, replies):
+        import subprocess
+        from unittest import mock
+        outs = iter(replies)
+        fake = lambda *a, **k: subprocess.CompletedProcess(a, 0, next(outs), "")
+        with mock.patch.object(H.subprocess, "run", fake), \
+                mock.patch.object(H.time, "sleep", lambda s: None):
+            return H.read_page("S", "key", 1)
+
+    def test_bad_page_then_good_is_read(self):
+        self.assertEqual(self.run_with(["", "<html>", self.GOOD])["list_total_count"], 1)
+
+    def test_page_bad_every_try_raises(self):
+        with self.assertRaises(RuntimeError):
+            self.run_with(["", "", ""])
+
+
 class Merge(unittest.TestCase):
     def test_adds_new_operating_licence(self):
         lic = {}
