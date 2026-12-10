@@ -11,8 +11,9 @@ Seoul’s food-license register.
 | Step | Script | What it does |
 | --- | --- | --- |
 | Harvest | `nss_harvest.py` | Reads 16 registers (two per district), keeps every new operating license by its management number, marks closures, pins each place from the register’s own coordinates (EPSG:5174) |
+| Names | `nss_names.py` | Gives each new place an English name with one confined model call per 40 names, cached so each name is sent once; a failed batch stays in Korean and is retried the next day |
 | Build | `nss_build.py` | Writes `public/`: the last 14 days with a map and filters, one page per week, an index of weeks, an about page |
-| Deploy | `deploy.sh` | Harvest, build, `wrangler deploy` to the Worker `now-serving-seoul` at 06:20; records the day's deploy in `data/deployed` |
+| Deploy | `deploy.sh` | Harvest, names, build, `wrangler deploy` to the Worker `now-serving-seoul` at 06:20; records the day's deploy in `data/deployed` |
 | Post | `post.sh` | The daily Bluesky post at 08:00 (launchd `com.chrisstanford.nowservingseoul-post`), only after today's deploy; held while `POSTING=0` |
 
 A license is not an opening. Every place is listed as **newly licensed**.
@@ -52,7 +53,7 @@ which 61 were marked temporary and 86 sat in a food hall.
 ## Tests
 
 ```bash
-python3 -m unittest test_nss
+python3 -m unittest test_nss test_nss_post
 ```
 
 ## Email interest counter
